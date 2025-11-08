@@ -1,0 +1,571 @@
+<header>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carpool App Smoke Test</title>
+  <style>
+    :root {
+      --primary-color: #2a9d8f;
+      --secondary-color: #264653;
+      --accent-color: #e76f51;
+      --background-color: #f4f4f9;
+      --text-color: #333;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      --border-radius: 8px;
+      --transition-speed: 0.3s;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-family);
+      background-color: var(--background-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: 0.05em;
+    }
+    main {
+      flex-grow: 1;
+      max-width: 480px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    section {
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      padding: 1rem 1.25rem;
+      background: #fafafa;
+    }
+    section h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--secondary-color);
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 0.25rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #bbb;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: border-color var(--transition-speed);
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 5px var(--primary-color);
+    }
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--transition-speed);
+      user-select: none;
+    }
+    button:focus,
+    button:hover {
+      background-color: var(--accent-color);
+      outline: none;
+    }
+    button:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+    .status {
+      font-size: 0.9rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius);
+      margin-top: 0.5rem;
+      user-select: none;
+    }
+    .status.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .status.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .status.info {
+      background-color: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    nav button {
+      background-color: var(--secondary-color);
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      border-radius: var(--border-radius);
+      transition: background-color var(--transition-speed);
+    }
+    nav button.active,
+    nav button:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+    .hidden {
+      display: none !important;
+    }
+    /* Accessibility focus outline */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+    /* Responsive */
+    @media (max-width: 520px) {
+      main {
+        margin: 1rem;
+        padding: 1rem;
+      }
+    }
+  </style>
+</header>
+<body>
+  <header role="banner">
+    <h1>Carpool App Smoke Test</h1>
+  </header>
+  <main role="main" aria-live="polite" aria-atomic="true">
+    <nav aria-label="Smoke test navigation">
+      <button type="button" id="nav-auth" class="active" aria-controls="auth-section" aria-selected="true">
+        Authentication
+      </button>
+      <button type="button" id="nav-profile" aria-controls="profile-section" aria-selected="false">
+        Profile
+      </button>
+      <button type="button" id="nav-ride" aria-controls="ride-section" aria-selected="false">
+        Ride Matching
+      </button>
+    </nav>
+
+    <section id="auth-section" tabindex="-1" aria-label="User Authentication Section">
+      <h2>User Authentication</h2>
+      <form id="auth-form" novalidate>
+        <label for="email">Email address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="email"
+          required
+          aria-describedby="email-desc"
+          placeholder="user@example.com"
+        />
+        <div id="email-desc" class="sr-only">Enter your email address</div>
+
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="current-password"
+          required
+          minlength="8"
+          aria-describedby="password-desc"
+          placeholder="At least 8 characters"
+        />
+        <div id="password-desc" class="sr-only">Enter your password</div>
+
+        <fieldset>
+          <legend>Social Login Options</legend>
+          <button type="button" class="social-login" data-provider="Google" aria-label="Login with Google">
+            Google
+          </button>
+          <button type="button" class="social-login" data-provider="Facebook" aria-label="Login with Facebook">
+            Facebook
+          </button>
+        </fieldset>
+
+        <button type="submit" id="auth-submit">Sign In</button>
+      </form>
+      <div id="auth-status" role="alert" aria-live="assertive" class="status info hidden"></div>
+    </section>
+
+    <section id="profile-section" tabindex="-1" aria-label="User Profile Section" class="hidden">
+      <h2>User Profile</h2>
+      <form id="profile-form" novalidate>
+        <label for="full-name">Full Name</label>
+        <input
+          type="text"
+          id="full-name"
+          name="fullName"
+          autocomplete="name"
+          required
+          placeholder="John Doe"
+          aria-describedby="name-desc"
+        />
+        <div id="name-desc" class="sr-only">Enter your full name</div>
+
+        <label for="phone">Phone Number</label>
+        <input
+          type="text"
+          id="phone"
+          name="phone"
+          autocomplete="tel"
+          pattern="^\+?[0-9\s\-]{7,15}$"
+          placeholder="+1234567890"
+          aria-describedby="phone-desc"
+        />
+        <div id="phone-desc" class="sr-only">Enter your phone number with country code</div>
+
+        <label for="vehicle">Vehicle Information</label>
+        <input
+          type="text"
+          id="vehicle"
+          name="vehicle"
+          placeholder="Make, Model, Year"
+          aria-describedby="vehicle-desc"
+        />
+        <div id="vehicle-desc" class="sr-only">Enter your vehicle make, model, and year</div>
+
+        <button type="submit" id="profile-submit">Update Profile</button>
+      </form>
+      <div id="profile-status" role="alert" aria-live="assertive" class="status info hidden"></div>
+    </section>
+
+    <section id="ride-section" tabindex="-1" aria-label="Ride Matching Section" class="hidden">
+      <h2>Ride Matching</h2>
+      <form id="ride-form" novalidate>
+        <label for="start-location">Start Location</label>
+        <input
+          type="text"
+          id="start-location"
+          name="startLocation"
+          placeholder="123 Main St"
+          required
+          aria-describedby="start-desc"
+        />
+        <div id="start-desc" class="sr-only">Enter your ride start location</div>
+
+        <label for="end-location">End Location</label>
+        <input
+          type="text"
+          id="end-location"
+          name="endLocation"
+          placeholder="456 Elm St"
+          required
+          aria-describedby="end-desc"
+        />
+        <div id="end-desc" class="sr-only">Enter your ride end location</div>
+
+        <label for="departure-time">Preferred Departure Time</label>
+        <input
+          type="time"
+          id="departure-time"
+          name="departureTime"
+          required
+          aria-describedby="time-desc"
+        />
+        <div id="time-desc" class="sr-only">Select your preferred departure time</div>
+
+        <label for="role">Role</label>
+        <select id="role" name="role" required aria-describedby="role-desc">
+          <option value="" disabled selected>Select your role</option>
+          <option value="driver">Driver</option>
+          <option value="rider">Rider</option>
+        </select>
+        <div id="role-desc" class="sr-only">Choose whether you are a driver or rider</div>
+
+        <button type="submit" id="ride-submit">Find Matches</button>
+      </form>
+      <div id="ride-status" role="alert" aria-live="assertive" class="status info hidden"></div>
+      <ul id="ride-results" aria-live="polite" aria-label="Ride match results" style="margin-top:1rem; padding-left:1.25rem;"></ul>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Utility: Show element, hide others
+      function showSection(id) {
+        const sections = ["auth-section", "profile-section", "ride-section"];
+        sections.forEach((secId) => {
+          const el = document.getElementById(secId);
+          if (el) {
+            if (secId === id) {
+              el.classList.remove("hidden");
+              el.focus();
+            } else {
+              el.classList.add("hidden");
+            }
+          }
+        });
+        // Update nav buttons aria-selected and active class
+        const navButtons = document.querySelectorAll("nav button");
+        navButtons.forEach((btn) => {
+          const controls = btn.getAttribute("aria-controls");
+          if (controls === id) {
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            btn.focus();
+          } else {
+            btn.classList.remove("active");
+            btn.setAttribute("aria-selected", "false");
+          }
+        });
+      }
+
+      // Navigation button event handlers
+      document.getElementById("nav-auth").addEventListener("click", () => {
+        showSection("auth-section");
+      });
+      document.getElementById("nav-profile").addEventListener("click", () => {
+        showSection("profile-section");
+      });
+      document.getElementById("nav-ride").addEventListener("click", () => {
+        showSection("ride-section");
+      });
+
+      // Status message helper
+      function setStatus(id, message, type = "info") {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!message) {
+          el.textContent = "";
+          el.className = "status info hidden";
+          return;
+        }
+        el.textContent = message;
+        el.className = `status ${type}`;
+        el.classList.remove("hidden");
+      }
+
+      // Authentication form submission simulation
+      const authForm = document.getElementById("auth-form");
+      authForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setStatus("auth-status", "", "info");
+
+        const email = authForm.email.value.trim();
+        const password = authForm.password.value;
+
+        if (!email) {
+          setStatus("auth-status", "Email is required.", "error");
+          authForm.email.focus();
+          return;
+        }
+        if (!password || password.length < 8) {
+          setStatus("auth-status", "Password must be at least 8 characters.", "error");
+          authForm.password.focus();
+          return;
+        }
+
+        setStatus("auth-status", "Signing in...", "info");
+        // Simulate server delay
+        setTimeout(() => {
+          // Simple mock validation
+          if (email.toLowerCase() === "test@example.com" && password === "password123") {
+            setStatus("auth-status", "Sign in successful!", "success");
+          } else {
+            setStatus("auth-status", "Invalid email or password.", "error");
+          }
+        }, 1000);
+      });
+
+      // Social login buttons simulation
+      const socialButtons = document.querySelectorAll(".social-login");
+      socialButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const provider = btn.getAttribute("data-provider");
+          setStatus("auth-status", `Redirecting to ${provider} login...`, "info");
+          // Simulate redirect delay
+          setTimeout(() => {
+            setStatus("auth-status", `${provider} login is currently not implemented.`, "error");
+          }, 1200);
+        });
+      });
+
+      // Profile form submission simulation
+      const profileForm = document.getElementById("profile-form");
+      profileForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setStatus("profile-status", "", "info");
+
+        const fullName = profileForm.fullName.value.trim();
+        const phone = profileForm.phone.value.trim();
+        const vehicle = profileForm.vehicle.value.trim();
+
+        if (!fullName) {
+          setStatus("profile-status", "Full name is required.", "error");
+          profileForm.fullName.focus();
+          return;
+        }
+        if (phone && !/^\+?[0-9\s\-]{7,15}$/.test(phone)) {
+          setStatus("profile-status", "Phone number format is invalid.", "error");
+          profileForm.phone.focus();
+          return;
+        }
+
+        setStatus("profile-status", "Updating profile...", "info");
+        setTimeout(() => {
+          setStatus("profile-status", "Profile updated successfully!", "success");
+        }, 800);
+      });
+
+      // Ride matching form submission simulation
+      const rideForm = document.getElementById("ride-form");
+      const rideResults = document.getElementById("ride-results");
+      rideForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setStatus("ride-status", "", "info");
+        rideResults.innerHTML = "";
+
+        const startLocation = rideForm.startLocation.value.trim();
+        const endLocation = rideForm.endLocation.value.trim();
+        const departureTime = rideForm.departureTime.value;
+        const role = rideForm.role.value;
+
+        if (!startLocation) {
+          setStatus("ride-status", "Start location is required.", "error");
+          rideForm.startLocation.focus();
+          return;
+        }
+        if (!endLocation) {
+          setStatus("ride-status", "End location is required.", "error");
+          rideForm.endLocation.focus();
+          return;
+        }
+        if (!departureTime) {
+          setStatus("ride-status", "Preferred departure time is required.", "error");
+          rideForm.departureTime.focus();
+          return;
+        }
+        if (!role) {
+          setStatus("ride-status", "Please select your role.", "error");
+          rideForm.role.focus();
+          return;
+        }
+
+        setStatus("ride-status", "Searching for matches...", "info");
+
+        // Simulated ride matches data
+        const mockMatches = [
+          {
+            name: "Alice Johnson",
+            role: role === "driver" ? "Rider" : "Driver",
+            routeSimilarity: "85%",
+            departureTime: "08:15",
+            rating: 4.8,
+          },
+          {
+            name: "Bob Smith",
+            role: role === "driver" ? "Rider" : "Driver",
+            routeSimilarity: "78%",
+            departureTime: "08:30",
+            rating: 4.5,
+          },
+          {
+            name: "Carol Lee",
+            role: role === "driver" ? "Rider" : "Driver",
+            routeSimilarity: "72%",
+            departureTime: "08:00",
+            rating: 4.7,
+          },
+        ];
+
+        setTimeout(() => {
+          setStatus("ride-status", "", "info");
+          if (mockMatches.length === 0) {
+            setStatus("ride-status", "No matches found.", "info");
+            return;
+          }
+          mockMatches.forEach((match) => {
+            const li = document.createElement("li");
+            li.textContent = `${match.name} (${match.role}) - Route similarity: ${match.routeSimilarity}, Departure: ${match.departureTime}, Rating: ${match.rating.toFixed(
+              1
+            )}/5`;
+            rideResults.appendChild(li);
+          });
+        }, 1200);
+      });
+
+      // Accessibility: Add keyboard navigation for nav buttons
+      const navButtons = document.querySelectorAll("nav button");
+      navButtons.forEach((btn, idx) => {
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            e.preventDefault();
+            const nextIdx = (idx + 1) % navButtons.length;
+            navButtons[nextIdx].focus();
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const prevIdx = (idx - 1 + navButtons.length) % navButtons.length;
+            navButtons[prevIdx].focus();
+          }
+        });
+      });
+
+      // Screen reader only class for descriptions
+      const style = document.createElement("style");
+      style.textContent = `
+        .sr-only {
+          position: absolute !important;
+          width: 1px !important;
+          height: 1px !important;
+          padding: 0 !important;
+          margin: -1px !important;
+          overflow: hidden !important;
+          clip: rect(0,0,0,0) !important;
+          white-space: nowrap !important;
+          border: 0 !important;
+        }
+      `;
+      document.head.appendChild(style);
+
+      // Initialize default view
+      showSection("auth-section");
+    })();
+  </script>
+</body>
